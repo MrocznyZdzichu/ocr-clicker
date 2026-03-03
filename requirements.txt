@@ -1,0 +1,4 @@
+pyautogui
+pytesseract
+pillow
+pynput

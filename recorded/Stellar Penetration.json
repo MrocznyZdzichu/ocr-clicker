@@ -1,0 +1,23 @@
+{
+    "stop_string": "Stellar Penetration",
+    "scan_region": [
+        988,
+        233,
+        290,
+        41
+    ],
+    "click_sequence": [
+        [
+            1118,
+            728
+        ],
+        [
+            1129,
+            725
+        ]
+    ],
+    "intervals": [
+        500,
+        500
+    ]
+}
