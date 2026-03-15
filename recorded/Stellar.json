@@ -1,5 +1,5 @@
 {
-    "stop_string": "Stellar Penetration",
+    "stop_string": "Penetration",
     "scan_region": [
         988,
         233,
@@ -18,6 +18,8 @@
     ],
     "intervals": [
         500,
-        500
-    ]
+        100
+    ],
+    "single_run_mode": false,
+    "record_delays_mode": false
 }

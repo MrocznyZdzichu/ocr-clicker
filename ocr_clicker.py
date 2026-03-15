@@ -30,6 +30,11 @@ class OCRClickerApp:
         self.is_automation_running = False
         self.stop_event = threading.Event()
 
+        # Zmienne dla nowych trybów
+        self.single_run_mode = tk.BooleanVar()
+        self.record_delays_mode = tk.BooleanVar()
+        self.last_click_time = None
+
         # Listenery pynput
         self.mouse_listener = None
         self.key_listener = None
@@ -98,6 +103,18 @@ class OCRClickerApp:
         self.tree.pack(fill="both", expand=True, pady=5)
         self.tree.bind("<Double-1>", self._on_interval_edit)
 
+        # Nowa sekcja Trybów Pracy
+        frame_modes = tk.LabelFrame(self.root, text="Tryby pracy", padx=10, pady=10)
+        frame_modes.pack(fill="x", padx=10, pady=5)
+
+        self.chk_single_run = tk.Checkbutton(frame_modes, text="Tryb pojedynczego uruchomienia (ignoruje OCR)", 
+                                             variable=self.single_run_mode)
+        self.chk_single_run.pack(anchor="w")
+
+        self.chk_record_delays = tk.Checkbutton(frame_modes, text="Zapamiętuj opóźnienia podczas nagrywania",
+                                                variable=self.record_delays_mode)
+        self.chk_record_delays.pack(anchor="w")
+
         # 4. Zarządzanie Konfiguracją
         frame_config = tk.LabelFrame(self.root, text="4. Zapisane Konfiguracje", padx=10, pady=10)
         frame_config.pack(fill="x", padx=10, pady=5)
@@ -152,7 +169,9 @@ class OCRClickerApp:
             "stop_string": self.stop_string.get(),
             "scan_region": self.scan_region,
             "click_sequence": self.click_sequence,
-            "intervals": self.intervals
+            "intervals": self.intervals,
+            "single_run_mode": self.single_run_mode.get(),
+            "record_delays_mode": self.record_delays_mode.get()
         }
 
         filepath = os.path.join(RECORDED_DIR, f"{name}.json")
@@ -182,6 +201,8 @@ class OCRClickerApp:
             self.scan_region = config_data.get("scan_region")
             self.click_sequence = config_data.get("click_sequence", [])
             self.intervals = config_data.get("intervals", [])
+            self.single_run_mode.set(config_data.get("single_run_mode", False))
+            self.record_delays_mode.set(config_data.get("record_delays_mode", False))
 
             # Zaktualizuj UI
             if self.scan_region:
@@ -268,6 +289,8 @@ class OCRClickerApp:
         self.btn_record.config(state="disabled", text="Nagrywanie... (Wciśnij 'S' aby stop)")
         self.status_var.set("NAGRYWANIE... Klikaj LPM w wybrane miejsca. Wciśnij 'S' na klawiaturze, aby zakończyć.")
         
+        self.last_click_time = time.time()
+
         # Tabela
         self.tree.delete(*self.tree.get_children())
 
@@ -281,7 +304,15 @@ class OCRClickerApp:
     def _on_record_click(self, x, y, button, pressed):
         if pressed and self.recording_clicks and button == mouse.Button.left:
             self.click_sequence.append((x, y))
-            self.intervals.append(1000) # Domyślnie 1 sekunda
+            
+            current_time = time.time()
+            if self.record_delays_mode.get() and self.last_click_time:
+                delay = int((current_time - self.last_click_time) * 1000)
+                self.intervals.append(delay)
+            else:
+                self.intervals.append(1000) # Domyślnie 1 sekunda
+            
+            self.last_click_time = current_time
             self.root.after(0, self._update_tree)
 
     def _on_record_key(self, key):
@@ -353,7 +384,8 @@ class OCRClickerApp:
                 if self.stop_event.wait(timeout=time_to_wait):
                     break
             
-            if self.stop_event.is_set(): break
+            if self.stop_event.is_set() or self.single_run_mode.get():
+                break
 
             # 2. Sprawdź OCR
             try:

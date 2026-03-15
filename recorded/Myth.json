@@ -1,0 +1,30 @@
+{
+    "stop_string": "Ignore",
+    "scan_region": [
+        1473,
+        273,
+        279,
+        45
+    ],
+    "click_sequence": [
+        [
+            1683,
+            438
+        ],
+        [
+            965,
+            612
+        ],
+        [
+            1249,
+            691
+        ]
+    ],
+    "intervals": [
+        300,
+        300,
+        300
+    ],
+    "single_run_mode": false,
+    "record_delays_mode": false
+}

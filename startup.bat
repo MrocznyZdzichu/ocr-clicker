@@ -1,0 +1,1 @@
+venv\Scripts\python.exe ocr_clicker.py
